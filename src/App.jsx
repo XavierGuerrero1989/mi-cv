@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Portfolio estilo consola / hacker
+ * Portfolio estilo consola / hacker + Fondo interactivo
  * - React + Tailwind (agregar Tailwind al proyecto)
  * - Accesible: foco visible y aria-live para respuestas
  * - Comandos: help, about, skills, projects, exp, contact, clear
@@ -14,8 +14,7 @@ const DATA = {
     name: "Xavier Ignacio Guerrero",
     role: "ReactJS / React Native Firebase Developer",
     location: "Santiago – Buenos Aires",
-    tagline:
-      "Programador web y mobile orientado a producto y research.",
+    tagline: "Programador web y mobile orientado a producto y research.",
     email: "xigprofesional@gmail.com",
     links: {
       github: "https://github.com/XavierGuerrero1989",
@@ -23,18 +22,13 @@ const DATA = {
     },
     motd: "Build > Measure > Learn // Innovar todos los días",
     availability: "Full‑time · Part‑time · Por proyecto",
-    languages: ["Español (nativo)", "Inglés (avanzado)", "Italiano (intermedio)"]
+    languages: ["Español (nativo)", "Inglés (avanzado)", "Italiano (intermedio)"],
   },
   skills: {
     languages: ["JavaScript", "TypeScript"],
     frontend: ["React", "Vite", "TailwindCSS", "Framer Motion"],
     mobile: ["React Native", "Expo CLI", "AsyncStorage"],
-    backend: [
-      "Firebase Auth",
-      "Cloud Firestore",
-      "Cloud Storage",
-      "Cloud Functions",
-    ],
+    backend: ["Firebase Auth", "Cloud Firestore", "Cloud Storage", "Cloud Functions"],
     tools: ["Git", "Vercel", "Netlify", "Hostinger", "Node.js"],
   },
   projects: [
@@ -100,6 +94,45 @@ const DATA = {
   education: ["Programador Web (Coderhouse, 2022)", "Lic. en Comercio Internacional"],
 };
 
+// ======== Fondo interactivo (sin librerías externas) ========
+function InteractiveBackdrop({ mouse, dark }) {
+  const x = mouse.x ?? 0.5;
+  const y = mouse.y ?? 0.5;
+
+  // Pequeñas rotaciones y traslaciones para dar sensación de profundidad
+  const rx = (0.5 - y) * 4; // grados
+  const ry = (x - 0.5) * 4; // grados
+  const tx = (x - 0.5) * 20; // px
+  const ty = (y - 0.5) * 20; // px
+
+  const spotlightX = Math.round(x * 100);
+  const spotlightY = Math.round(y * 100);
+
+  const style = {
+  transform: `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`,
+  // fuerza visibilidad en ambos temas
+  opacity: 1,
+  backgroundImage: [
+    // spotlight principal (más intenso)
+    `radial-gradient(600px 400px at ${spotlightX}% ${spotlightY}%, rgba(255,255,255,0.10), rgba(255,255,255,0) 60%)`,
+    // halo exterior leve para que se perciba el movimiento
+    `radial-gradient(900px 600px at ${spotlightX}% ${spotlightY}%, rgba(255,255,255,0.05), rgba(255,255,255,0) 70%)`,
+    // líneas horizontales/verticales más marcadas y tiles más chicos
+    `repeating-linear-gradient(0deg, rgba(255,255,255,0.12) 0 1px, rgba(0,0,0,0) 1px 44px)`,
+    `repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0 1px, rgba(0,0,0,0) 1px 44px)`,
+    // base ligeramente más clara para diferenciar niveles
+    `linear-gradient(#0b0b0b, #0b0b0b)`,
+  ].join(","),
+};
+
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 z-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_85%)] [-webkit-mask-image:radial-gradient(ellipse_at_center,black,transparent_85%)]"
+      style={style}
+    />
+  );
+}
+
 // ======== Terminal Engine ========
 const WELCOME_LINES = [
   "Bienvenido a la terminal de Xavier Ignacio Guerrero",
@@ -110,10 +143,7 @@ const COMMANDS = {
   help: { desc: "Lista comandos disponibles", usage: "help" },
   about: { desc: "Perfil y resumen", usage: "about" },
   skills: { desc: "Habilidades técnicas", usage: "skills" },
-  projects: {
-    desc: "Lista de proyectos (usa 'open projects <n>' o 'code projects <n>')",
-    usage: "projects",
-  },
+  projects: { desc: "Lista de proyectos (usa 'open projects <n>' o 'code projects <n>')", usage: "projects" },
   exp: { desc: "Experiencia profesional", usage: "exp [n]" },
   contact: { desc: "Email y redes", usage: "contact" },
   clear: { desc: "Limpia la terminal", usage: "clear" },
@@ -132,11 +162,12 @@ function useTheme() {
   return { dark, toggle: () => setDark((d) => !d) };
 }
 
-export default function PortfolioConsole() {
+export default function App() {
   const { dark, toggle } = useTheme();
   const [history, setHistory] = useState([]);
   const [input, setInput] = useState("");
   const [cursor, setCursor] = useState(-1);
+  const [mouse, setMouse] = useState({ x: 0.5, y: 0.5 });
   const inputRef = useRef(null);
   const liveRef = useRef(null);
 
@@ -226,16 +257,16 @@ export default function PortfolioConsole() {
         break;
       }
       case "ascii":
-  print([
-    { cmd: null, out: " __  __  ___   " },
-    { cmd: null, out: " \\ \\/ / |_ _|  " },
-    { cmd: null, out: "  >  <   | |   " },
-    { cmd: null, out: " /_/\\_\\ |___|  " },
-    { cmd: null, out: "               " },
-    { cmd: null, out: "   X I G       " },
-    { cmd: null, out: `   ${DATA.profile.name}` },
-  ]);
-  break;
+        print([
+          { cmd: null, out: " __  __  ___   " },
+          { cmd: null, out: " \\ \\/ / |_ _|  " },
+          { cmd: null, out: "  >  <   | |   " },
+          { cmd: null, out: " /_/\\_\\ |___|  " },
+          { cmd: null, out: "               " },
+          { cmd: null, out: "   X I G       " },
+          { cmd: null, out: `   ${DATA.profile.name}` },
+        ]);
+        break;
       case "theme": {
         const next = !dark;
         toggle();
@@ -272,8 +303,24 @@ export default function PortfolioConsole() {
     }
   }
 
+  function onMouseMove(e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    setMouse({ x: Math.min(Math.max(x, 0), 1), y: Math.min(Math.max(y, 0), 1) });
+  }
+
   return (
-    <div className="min-h-screen bg-white text-neutral-900 dark:bg-[#0a0a0a] dark:text-[#d1d1d1] font-mono">
+    <div
+      className="relative min-h-screen bg-white text-neutral-900 dark:bg-[#0a0a0a] dark:text-[#d1d1d1] font-mono"
+      onMouseMove={onMouseMove}
+    >
+      {/* Fondo interactivo */}
+      <InteractiveBackdrop mouse={mouse} dark={dark} />
+
+        <div className="relative z-10">
+    <div className="max-w-4xl mx-auto px-4 py-6"></div>
+
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
@@ -292,7 +339,7 @@ export default function PortfolioConsole() {
         {/* Terminal Window */}
         <div
           ref={liveRef}
-          className="h-[70vh] overflow-y-auto rounded border border-neutral-300 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-black/70"
+          className="h-[70vh] overflow-y-auto rounded border border-neutral-300 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-black/40"
           aria-live="polite"
         >
           {history.map((row, i) => (
@@ -303,7 +350,7 @@ export default function PortfolioConsole() {
                   <span className="text-neutral-400">:~$</span> {row.cmd}
                 </div>
               ) : (
-                <div className="text-neutral-200 dark:text-neutral-200">{row.out}</div>
+                <div className="text-neutral-700 dark:text-neutral-200">{row.out}</div>
               )}
             </div>
           ))}
@@ -326,12 +373,14 @@ export default function PortfolioConsole() {
           </div>
         </div>
 
-
         {/* Footer quick help */}
         <div className="mt-3 text-xs text-neutral-500">
           Tips: <code>help</code>, <code>about</code>, <code>skills</code>, <code>projects</code>, <code>exp</code>, <code>contact</code>, <code>ascii</code>, <code>theme</code>
         </div>
       </div>
+
+      </div>
+  
 
       {/* Tailwind helpers */}
       <style>{`
